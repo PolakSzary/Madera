@@ -1,5 +1,5 @@
-const CACHE_NAME = 'madera-2027-shell-v7';
-const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/madera-192.png', './icons/madera-512.png'];
+const CACHE_NAME = 'madera-2027-shell-v8';
+const SHELL_FILES = ['./', './index.html', './pomoc.html', './manifest.webmanifest', './icons/madera-192.png', './icons/madera-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
