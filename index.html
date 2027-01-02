@@ -92,6 +92,8 @@
   function arrivalPlaces(list){
     if(!list.some(p=>p.id==='madera-001'))return list;
     const changes={
+      'madera-021':{name:'Miradouro da Ponta do Rosto / Caniçal',description:'Punkt nad klifami na wschodzie wyspy. Z lądu można wypatrywać delfinów. Na krótki postój przeznaczcie 15–25 minut. Sprawdźcie wiatr.'},
+      'madera-043':{name:'Achadas da Cruz – punkt widokowy i kolejka',description:'Widok z górnej stacji na klify. Kolejka działa zależnie od wiatru. Krótki postój przy punkcie nie wymaga zjazdu.'},
       'madera-001':{description:'Baza Verde Agua Garajau. Do parkingu Almirante Reis przy kolejce jest około 7,5 km i 15–20 min samochodem. Spacer byłby długi i prowadziłby po stromych ulicach.'},
       'madera-003':{lat:32.64657,lon:-16.8573,days:['6 stycznia'],description:'Pingo Doce Super Cancela w Edifício Quinta Garajau. Zakupy spożywcze na koniec dnia. Według dostępnych godzin zwykle 08:00–22:00 codziennie. Telefon +351 291 930 710.',phone:'+351291930710'},
       'madera-004':{days:['7 stycznia'],description:'Monte Palace Tropical Garden. Ogród i muzeum nad Funchal. Na wizytę zaplanujcie około 2 godzin. W styczniu ogród zwykle 09:00–18:00. Bilet w kasie lub online, indywidualna rezerwacja nie jest konieczna.'},
@@ -160,7 +162,7 @@
   function returnToDay(){if(!placeReturnDay)return;const details=placeReturnDetails;placeReturnDay=null;placeReturnDetails=false;if(details){openDayDetails()}else{sheet.classList.remove('open');dayPanelOpen=false;syncDayMapTools();fitDayRoute()}}
   function openPlace(id){const p=places.find(x=>x.id===id);if(!p)return;placeReturnDay=dayRouteActive?activeDay:null;placeReturnDetails=dayPanelOpen;if(trip&&trip.targetId!==id){trip=null;clearRoute();mapPickingStart=false}const meta=iconFor(p),duration=durationFor(p);const phone=p.phone?`<a class="phone-link" href="tel:${escapeHtml(String(p.phone).replace(/[^+\d]/g,''))}">☎ Zadzwoń</a>`:'';const website=safeWebUrl(p.website);const websiteLink=website?`<a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="${escapeHtml(website)}">↗ Strona obiektu</a>`:'';const phoneNote=categoryOf(p)==='restaurant'&&!p.phone?'<div class="meta-line">Nie udało się potwierdzić publicznego numeru telefonu.</div>':'';sheetContent.innerHTML=`<div class="sheet-title-row"><div><div class="category-label">${escapeHtml(meta.label)}${p.weatherBackup?' · plan awaryjny':''}</div><h2>${escapeHtml(p.name)}</h2></div><button class="close-sheet" type="button" aria-label="Zamknij">×</button></div><div class="description">${escapeHtml(p.description||'Brak opisu.')}</div>${bookingMarkup(p)}<div class="meta-line"><b>Orientacyjny czas postoju: ${escapeHtml(duration)}</b></div>${dayText(p)?`<div class="meta-line">Dzień / warstwa: ${escapeHtml(dayText(p))}</div>`:''}<div class="meta-line">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</div>${phoneNote}<div class="sheet-actions">${phone}${websiteLink}<button class="primary-btn" type="button" data-action="plan" data-id="${escapeHtml(p.id)}">Zaplanuj wycieczkę tutaj</button><a class="secondary-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.lat+','+p.lon)}">Otwórz w Google Maps</a>${placeReturnDay?'<button class="secondary-btn" type="button" data-action="return-day">Wróć do trasy dnia</button>':''}</div><div id="plannerHost"></div>`;showSheet()}
   const DAY_INFO={
-    '6 stycznia':{title:'Dzień 1 · środa, 6 stycznia',subtitle:'Kolejka do Monte, sanie, Funchal i zakupy',departure:'około 13:15 z lotniska'},
+    '6 stycznia':{title:'Dzień 1 · środa, 6 stycznia',subtitle:'Kolejka do Monte, sanie, park Santa Catarina i zakupy',departure:'około 13:15 z lotniska'},
     '7 stycznia':{title:'Dzień 2 · czwartek, 7 stycznia',subtitle:'Odbiór gościa, Monte Palace i kolacja urodzinowa',departure:'po odbiorze gościa, około 12:00 z lotniska'},
     '8 stycznia':{title:'Dzień 3 · piątek, 8 stycznia',subtitle:'Wschód wyspy, Ponta de São Lourenço i północ',departure:'06:30 z bazy'},
     '9 stycznia':{title:'Dzień 4 · sobota, 9 stycznia',subtitle:'Wschód słońca, Balcões i punkty północnego wybrzeża',departure:'06:45 z bazy'},
@@ -234,35 +236,29 @@
   function pointDistanceKm(a,b){const y=(a.lat+b.lat)*Math.PI/360;return Math.hypot((a.lon-b.lon)*111.32*Math.cos(y),(a.lat-b.lat)*111.32)}
   const ARRIVAL_DAYS={
     '6 stycznia':{
-      drive:[2,96,3,1],visits:[91,95,93,73,6],modes:'Samochód, kolejka, sanie i spacer',
+      drive:[2,96,3,1],visits:[91,95,93,11,6],modes:'Samochód, kolejka, sanie i spacer',
       steps:[
         ['12:00–13:15',2,'Lądowanie, bagaże i odbiór samochodu. Zostawcie zapas na wypożyczalnię.'],
         ['13:15–13:45',96,'Samochodem z lotniska do parkingu Almirante Reis. Jazda około 20–30 min.'],
-        ['13:45–14:25',91,'Płatny parking przy dolnej stacji. Kolejka do Monte jedzie około 15 min. Czas obejmuje bilety i oczekiwanie.'],
-        ['14:25–14:40',95,'Od górnej stacji podejdźcie do schodów kościoła w Monte.'],
-        ['14:40–15:35',95,'Sanie do Livramento. Zjazd trwa około 10 min. Pozostały czas to zapas na kolejkę.'],
-        ['15:35–16:15',93,'Spacer do parkingu Almirante Reis, około 2,35 km. Zejście trwa zwykle 30–40 min. Uważajcie na strome ulice.'],
-        ['16:15–17:30',73,'Spokojny spacer po Starym Mieście i Rua de Santa Maria. Auto zostaje na parkingu.'],
+        ['13:45–14:25',91,'Kolejka do Monte jedzie około 15 min. Czas obejmuje bilety i oczekiwanie. Auto zostaje na parkingu.'],
+        ['14:25–15:35',95,'Od górnej stacji podejdźcie do schodów kościoła w Monte. Zjazd saniami trwa około 10 min, reszta czasu obejmuje dojście i kolejkę.'],
+        ['15:35–16:15',93,'Koniec zjazdu w Livramento. Stąd spacer do parkingu Almirante Reis, około 2,35 km i 30–40 min. Uważajcie na strome ulice.'],
+        ['16:15–17:45',11,'Spacer do Parque de Santa Catarina i odpoczynek w parku. Na dojście z parkingu i powrót przeznaczcie po około 15–20 min. Stare Miasto zostawiamy na jutro.'],
         ['18:00–19:15',6,'Obiadokolacja w Kampo. Dojście z parkingu pieszo około 5–15 min. Warto zarezerwować stolik.'],
-        ['19:15–19:35',3,'Odbierzcie auto i jedźcie do Pingo Doce Cancela. Jazda około 10–20 min.'],
-        ['19:35–20:15',3,'Zakupy spożywcze. Sklep jest zwykle czynny 08:00–22:00.'],
+        ['19:15–20:15',3,'Odbierzcie auto i jedźcie do Pingo Doce Cancela, około 10–20 min. Potem zakupy spożywcze. Sklep jest zwykle czynny 08:00–22:00.'],
         ['20:15–20:25',1,'Powrót do Verde Agua Garajau, około 5–10 min.']
       ]
     },
     '7 stycznia':{
-      drive:[2,4,96,8,1],visits:[4,7,9,10,73,6,8],modes:'Samochód i spacery',
+      drive:[2,4,96,8,1],visits:[4,7,9,10,6,8],modes:'Samochód i spacery',
       steps:[
         ['11:25–12:00',2,'Odbiór gościa z lotu z Katowic. Planowana godzina lądowania 11:25 czasu miejscowego.'],
-        ['12:00–12:35',4,'Samochodem do Monte Palace, około 25–35 min. Zaparkujcie w okolicy wejścia.'],
-        ['12:35–14:35',4,'Monte Palace Tropical Garden i muzeum. Na indywidualne wejście wystarczy bilet. Ogród w styczniu zwykle 09:00–18:00.'],
-        ['14:35–14:55',96,'Samochodem do parkingu Almirante Reis, około 10–20 min.'],
-        ['15:00–16:15',6,'Późny lunch w Kampo. Dojście z parkingu pieszo około 5–15 min.'],
+        ['12:00–14:35',4,'Samochodem do Monte Palace, około 25–35 min. Zwiedzanie 12:35–14:35. Na indywidualne wejście wystarczy bilet. Ogród w styczniu zwykle 09:00–18:00.'],
+        ['14:35–16:15',6,'Samochodem do parkingu Almirante Reis, około 10–20 min. Dojście do Kampo około 5–15 min. Lunch od 15:00.'],
         ['16:15–16:45',7,'Mercado dos Lavradores. W czwartki targ jest zwykle czynny do 19:00.'],
         ['16:45–17:05',9,'Krótka wizyta w katedrze Sé, jeśli nie trwa nabożeństwo.'],
-        ['17:05–17:45',73,'Spacer po Starym Mieście, Rua de Santa Maria i nadmorskiej promenadzie.'] ,
-        ['17:45–18:15',8,'Odbierzcie auto i jedźcie do Santo António w Estreito de Câmara de Lobos, około 20–30 min.'],
-        ['18:15–19:00',8,'Zapas na spacer lub oczekiwanie na stolik. Lokal przyjmuje gości według kolejności przyjścia.'],
-        ['19:00–20:15',8,'Kolacja urodzinowa, specjalność espetada.'],
+        ['17:05–17:45',10,'Spacer po Starym Mieście, Rua de Santa Maria i nadmorskiej promenadzie.'],
+        ['17:45–20:15',8,'Odbierzcie auto i jedźcie do Santo António w Estreito de Câmara de Lobos, około 20–30 min. Zapas na spacer lub oczekiwanie na stolik. Kolacja urodzinowa od 19:00, specjalność espetada. Lokal przyjmuje gości według kolejności przyjścia.'],
         ['20:15–20:55',1,'Powrót samochodem do bazy, około 30–40 min.']
       ]
     }
@@ -287,7 +283,7 @@
   function renderArrivalDay(day,data,road){
     const plan=data.itinerary,info=DAY_INFO[day],byId=id=>places.find(p=>p.id==='madera-'+String(id).padStart(3,'0'));
     let steps=plan.steps;
-    if(day==='6 stycznia'&&sledAlternative)steps=steps.flatMap((s,i)=>i===4?[['14:40–15:40',92,'Spacer przy kościele i Largo da Fonte, potem kolejka w dół do parkingu. Pozostałe godziny są orientacyjne.']]:i===5?[]:[s]);
+    if(day==='6 stycznia'&&sledAlternative)steps=steps.flatMap((s,i)=>i===3?[['14:25–16:15',92,'Spacer przy kościele i Largo da Fonte, potem powrót kolejką do parkingu. Pozostałe godziny są orientacyjne.']]:i===4?[]:[s]);
     const rows=steps.map(([time,id,description])=>{const p=byId(id);return `<li class="day-stop"><button class="stop-copy" type="button" data-action="open-day-place" data-id="${escapeHtml(p?.id||'')}"><b>${escapeHtml(time)} · ${escapeHtml(p?.name||'')}</b><small>${escapeHtml(description)}</small></button></li>`}).join('');
     const drive=road?road.legs.reduce((s,l)=>s+l.duration,0):null;
     sheetContent.innerHTML=`<div class="sheet-title-row"><div><div class="category-label">Trasa dnia · ${escapeHtml(day)}</div><h2>${escapeHtml(info.title)}</h2></div><button class="close-sheet" type="button" aria-label="Zamknij">×</button></div><p class="description">${escapeHtml(plan.modes)}. Godziny orientacyjne, czas lokalny. ${drive!==null?'Łączna jazda własnym autem około '+escapeHtml(drivingText(drive))+'.':''}</p><ol class="route-list">${rows}</ol>${day==='6 stycznia'?`<section class="day-option"><h3>Alternatywa dla sań</h3><p>Możecie też wybrać spacer w Monte i powrót kolejką.</p><button class="secondary-btn" type="button" data-sled-choice="${sledAlternative?'0':'1'}">${sledAlternative?'Przywróć sanie':'Wybierz spacer'}</button></section><p class="hint">Kolejka Funchal–Monte zwykle 08:45–17:45. Sanie działają zwykle poniedziałek–sobota 09:00–18:00, bilety na miejscu. Sprawdźcie pogodę i pracę operatorów przed wyjazdem.</p>`:''}<p class="hint">Nawigacja obejmuje przejazdy własnym samochodem. Odcinki kolejki, sań i spaceru na mapie są poglądowe.</p><button class="primary-btn" type="button" data-action="replan-day" data-day="${escapeHtml(day)}">Przebuduj dzień</button>`;
@@ -298,7 +294,13 @@
     sheetContent.append(resources);
     showSheet();
   }
-  function dailyStops(day){const override=customDayRoutes[day];if(override?.stopIds?.length){const replaced=override.stopIds.map(id=>places.find(p=>p.id===id)).filter(Boolean);if(replaced.length)return replaced}const rows=places.filter(p=>(p.days||[]).includes(day)&&!p.weatherBackup);const order={
+  // Te same miejsca występują w źródłach pod kilkoma nazwami.
+  function uniqueDayStops(rows,day){
+    const aliases={'8 stycznia':{'madera-012':'madera-021','madera-022':'madera-017','madera-023':'madera-013'},'11 stycznia':{'madera-050':'madera-043'}};
+    const mapping=aliases[day]||{},seen=new Set();
+    return rows.map(p=>places.find(x=>x.id===mapping[p.id])||p).filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true});
+  }
+  function dailyStops(day){const override=customDayRoutes[day];if(override?.stopIds?.length){const replaced=uniqueDayStops(override.stopIds.map(id=>places.find(p=>p.id===id)).filter(Boolean),day);if(replaced.length)return replaced}const rows=uniqueDayStops(places.filter(p=>(p.days||[]).includes(day)&&!p.weatherBackup),day);const order={
     '7 stycznia':['mercado dos lavradores','kampo','carreiros do monte','katedra se','zona velha','parque de santa catarina','santo antonio'],
     '8 stycznia':['pico do facho','praia da banda','praia de machico','miradouro do canical','quinta do lorde','ponta do castelo','miradouro da ponta do rosto','ponta do rosto','pr8','a pipa','vereda do larano','miradouro do guindaste','miradouro da rocha do navio','domki w santana'],
     '10 stycznia':['pr6','risco waterfall','d luis','baloo gelados','ponta do sol pier'],
