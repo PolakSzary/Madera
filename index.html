@@ -99,11 +99,13 @@
       'madera-006':{days:['6 stycznia','7 stycznia'],description:'6 stycznia obiadokolacja po powrocie z Monte. 7 stycznia późny lunch po ogrodzie. Kuchnia skupiona na dojrzewającym mięsie. Warto zarezerwować stolik.'},
       'madera-008':{lat:32.672778,lon:-16.981944,days:['7 stycznia'],description:'Kolacja urodzinowa 7 stycznia w Estreito de Câmara de Lobos. Specjalnością jest espetada. Lokal obsługuje według kolejności przyjścia.'},
       'madera-091':{lat:32.6472,lon:-16.9013,days:[],website:'https://madeiracablecar.com/en/price-and-schedule',description:'Dolna stacja kolejki Funchal–Monte przy Jardim Almirante Reis. Przejazd do Monte trwa około 15 minut. Samochód zostawcie w pobliskim parkingu Almirante Reis.'},
-      'madera-095':{days:['6 stycznia'],description:'Sanie ruszają spod schodów kościoła w Monte. Zjazd do Livramento trwa około 10 minut. Bilety kupuje się na miejscu. Z Livramento wróćcie taksówką na parking Almirante Reis. Na kolejkę, zjazd i taksówkę przeznaczcie 75–105 minut.'},
-      'madera-093':{days:[]}
+      'madera-095':{days:['6 stycznia'],description:'Sanie ruszają spod schodów kościoła w Monte. Zjazd do Livramento trwa około 10 minut. Bilety kupuje się na miejscu. Z Livramento wróćcie pieszo na parking Almirante Reis, około 2,35 km i 30–40 minut.'},
+      'madera-093':{days:[],description:'Tu kończy się zjazd saniami. Do parkingu Almirante Reis jest około 2,35 km pieszo, zwykle 30–40 minut w dół. Uważajcie na strome ulice.'}
     };
     const result=list.map(p=>changes[p.id]?{...p,...changes[p.id]}:p);
-    if(!result.some(p=>p.id==='madera-096'))result.push({id:'madera-096',name:'Parque Almirante Reis',category:'logistics',lat:32.64743,lon:-16.90337,days:['6 stycznia'],phone:'+351291224132',website:'https://www.parquesdeestacionamento.com/estacionamento-funchal-parquealmirantereis',description:'Płatny parking przy dolnej stacji kolejki. Zostawcie auto na czas kolejki i sań. Po zjeździe z Monte wróćcie tu taksówką. W środę zwykle czynny 06:00–02:00.'});
+    const parking=result.find(p=>p.id==='madera-096');
+    if(parking)parking.description='Płatny parking przy dolnej stacji kolejki. Po zjeździe z Monte wróćcie pieszo z Livramento, około 2,35 km i 30–40 minut.';
+    if(!result.some(p=>p.id==='madera-096'))result.push({id:'madera-096',name:'Parque Almirante Reis',category:'logistics',lat:32.64743,lon:-16.90337,days:['6 stycznia'],phone:'+351291224132',website:'https://www.parquesdeestacionamento.com/estacionamento-funchal-parquealmirantereis',description:'Płatny parking przy dolnej stacji kolejki. Zostawcie auto na czas kolejki i sań. Po zjeździe z Monte wróćcie tu pieszo z Livramento, około 2,35 km i 30–40 minut. W środę zwykle czynny 06:00–02:00.'});
     return result;
   }
   function safeInitial(list){return arrivalPlaces(updateTripPlaces(list)).map((p,i)=>{const clean={...p};delete clean.photo;delete clean.photoPage;delete clean.photoCredit;return {...clean,id:p.id||'p'+(i+1),phone:p.phone||null,website:safeWebUrl(p.website),days:Array.isArray(p.days)?p.days:[],weatherBackup:!!p.weatherBackup,category:p.category||inferCategory(p.name,p.description,p.folder)}})}
@@ -232,13 +234,14 @@
   function pointDistanceKm(a,b){const y=(a.lat+b.lat)*Math.PI/360;return Math.hypot((a.lon-b.lon)*111.32*Math.cos(y),(a.lat-b.lat)*111.32)}
   const ARRIVAL_DAYS={
     '6 stycznia':{
-      drive:[2,96,3,1],visits:[91,95,93,73,6],modes:'Samochód, kolejka, sanie i taksówka',
+      drive:[2,96,3,1],visits:[91,95,93,73,6],modes:'Samochód, kolejka, sanie i spacer',
       steps:[
         ['12:00–13:15',2,'Lądowanie, bagaże i odbiór samochodu. Zostawcie zapas na wypożyczalnię.'],
         ['13:15–13:45',96,'Samochodem z lotniska do parkingu Almirante Reis. Jazda około 20–30 min.'],
         ['13:45–14:25',91,'Płatny parking przy dolnej stacji. Kolejka do Monte jedzie około 15 min. Czas obejmuje bilety i oczekiwanie.'],
         ['14:25–14:40',95,'Od górnej stacji podejdźcie do schodów kościoła w Monte.'],
-        ['14:40–16:15',95,'Sanie do Livramento. Zjazd trwa około 10 min. Wliczono kolejkę i powrót taksówką na parking Almirante Reis, około 10–20 min z oczekiwaniem.'],
+        ['14:40–15:35',95,'Sanie do Livramento. Zjazd trwa około 10 min. Pozostały czas to zapas na kolejkę.'],
+        ['15:35–16:15',93,'Spacer do parkingu Almirante Reis, około 2,35 km. Zejście trwa zwykle 30–40 min. Uważajcie na strome ulice.'],
         ['16:15–17:30',73,'Spokojny spacer po Starym Mieście i Rua de Santa Maria. Auto zostaje na parkingu.'],
         ['18:00–19:15',6,'Obiadokolacja w Kampo. Dojście z parkingu pieszo około 5–15 min. Warto zarezerwować stolik.'],
         ['19:15–19:35',3,'Odbierzcie auto i jedźcie do Pingo Doce Cancela. Jazda około 10–20 min.'],
@@ -270,6 +273,7 @@
     const route=plan.drive.map(byId).filter(Boolean),visits=plan.visits.map(byId).filter(Boolean);
     return {route,stops:visits,visits,itinerary:plan,error:''};
   }
+  const LIVRAMENTO_WALK=[[32.664323,-16.904537],[32.664393,-16.904607],[32.664139,-16.904708],[32.660362,-16.905606],[32.657832,-16.907219],[32.655442,-16.908349],[32.653253,-16.908641],[32.652725,-16.908198],[32.652467,-16.908169],[32.651889,-16.908932],[32.649377,-16.906877],[32.64762,-16.905088],[32.647724,-16.903389],[32.64743,-16.903374]];
   function drawArrivalOverlay(data){
     arrivalOverlay.clearLayers();if(!data.itinerary||activeDay!=='6 stycznia')return;
     const point=id=>places.find(p=>p.id==='madera-'+String(id).padStart(3,'0'));
@@ -278,18 +282,18 @@
     if(sledAlternative){line(cable,top,'#e6b35f','Kolejka i dojście · orientacyjnie');return}
     line(cable,top,'#e6b35f','Kolejka i dojście · orientacyjnie');
     line(top,bottom,'#f18963','Zjazd saniami · orientacyjnie');
-    line(bottom,parking,'#bba0ef','Powrót taksówką · orientacyjnie');
+    L.polyline(LIVRAMENTO_WALK,{color:'#bba0ef',weight:5,dashArray:'6 7',opacity:.95}).bindTooltip('Spacer do parkingu · 2,35 km').addTo(arrivalOverlay);
   }
   function renderArrivalDay(day,data,road){
     const plan=data.itinerary,info=DAY_INFO[day],byId=id=>places.find(p=>p.id==='madera-'+String(id).padStart(3,'0'));
     let steps=plan.steps;
-    if(day==='6 stycznia'&&sledAlternative)steps=steps.map((s,i)=>i===4?['14:40–15:40',92,'Spacer przy kościele i Largo da Fonte, potem kolejka w dół do parkingu. Pozostałe godziny są orientacyjne.']:s);
+    if(day==='6 stycznia'&&sledAlternative)steps=steps.flatMap((s,i)=>i===4?[['14:40–15:40',92,'Spacer przy kościele i Largo da Fonte, potem kolejka w dół do parkingu. Pozostałe godziny są orientacyjne.']]:i===5?[]:[s]);
     const rows=steps.map(([time,id,description])=>{const p=byId(id);return `<li class="day-stop"><button class="stop-copy" type="button" data-action="open-day-place" data-id="${escapeHtml(p?.id||'')}"><b>${escapeHtml(time)} · ${escapeHtml(p?.name||'')}</b><small>${escapeHtml(description)}</small></button></li>`}).join('');
     const drive=road?road.legs.reduce((s,l)=>s+l.duration,0):null;
-    sheetContent.innerHTML=`<div class="sheet-title-row"><div><div class="category-label">Trasa dnia · ${escapeHtml(day)}</div><h2>${escapeHtml(info.title)}</h2></div><button class="close-sheet" type="button" aria-label="Zamknij">×</button></div><p class="description">${escapeHtml(plan.modes)}. Godziny orientacyjne, czas lokalny. ${drive!==null?'Łączna jazda własnym autem około '+escapeHtml(drivingText(drive))+'.':''}</p><ol class="route-list">${rows}</ol>${day==='6 stycznia'?`<section class="day-option"><h3>Alternatywa dla sań</h3><p>Przy złej pogodzie możecie wybrać spacer w Monte i powrót kolejką.</p><button class="secondary-btn" type="button" data-sled-choice="${sledAlternative?'0':'1'}">${sledAlternative?'Przywróć sanie':'Wybierz spacer'}</button></section><p class="hint">Kolejka Funchal–Monte zwykle 08:45–17:45. Sanie działają zwykle poniedziałek–sobota 09:00–18:00, bilety na miejscu. Sprawdźcie pogodę i pracę operatorów przed wyjazdem.</p>`:''}<p class="hint">Nawigacja obejmuje przejazdy własnym samochodem. Odcinki kolejki, sań i taksówki na mapie są poglądowe.</p><button class="primary-btn" type="button" data-action="replan-day" data-day="${escapeHtml(day)}">Przebuduj dzień</button>`;
+    sheetContent.innerHTML=`<div class="sheet-title-row"><div><div class="category-label">Trasa dnia · ${escapeHtml(day)}</div><h2>${escapeHtml(info.title)}</h2></div><button class="close-sheet" type="button" aria-label="Zamknij">×</button></div><p class="description">${escapeHtml(plan.modes)}. Godziny orientacyjne, czas lokalny. ${drive!==null?'Łączna jazda własnym autem około '+escapeHtml(drivingText(drive))+'.':''}</p><ol class="route-list">${rows}</ol>${day==='6 stycznia'?`<section class="day-option"><h3>Alternatywa dla sań</h3><p>Możecie też wybrać spacer w Monte i powrót kolejką.</p><button class="secondary-btn" type="button" data-sled-choice="${sledAlternative?'0':'1'}">${sledAlternative?'Przywróć sanie':'Wybierz spacer'}</button></section><p class="hint">Kolejka Funchal–Monte zwykle 08:45–17:45. Sanie działają zwykle poniedziałek–sobota 09:00–18:00, bilety na miejscu. Sprawdźcie pogodę i pracę operatorów przed wyjazdem.</p>`:''}<p class="hint">Nawigacja obejmuje przejazdy własnym samochodem. Odcinki kolejki, sań i spaceru na mapie są poglądowe.</p><button class="primary-btn" type="button" data-action="replan-day" data-day="${escapeHtml(day)}">Przebuduj dzień</button>`;
     const resources=document.createElement('section');resources.className='day-option';
     resources.innerHTML=day==='6 stycznia'
-      ? '<h3>Dojazd i godziny</h3><p>Z Verde Agua Garajau do parkingu Almirante Reis jest około 7,5 km i 15–20 min autem. Parking jest obok dolnej stacji kolejki.</p><p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=32.6415,-16.849&amp;destination=32.64743,-16.90337&amp;travelmode=driving" target="_blank" rel="noopener">Dojazd z bazy ↗</a> · <a href="https://madeiracablecar.com/en/price-and-schedule" target="_blank" rel="noopener">Kolejka ↗</a> · <a href="https://www.carreirosdomonte.com/v3/pt/index.php" target="_blank" rel="noopener">Sanie ↗</a></p><p><a href="https://guiapt.com/pingo-doce-super-cancela-santa-cruz-138254" target="_blank" rel="noopener">Godziny Pingo Doce ↗</a></p>'
+      ? '<h3>Dojazd i godziny</h3><p>Z Verde Agua Garajau do parkingu Almirante Reis jest około 7,5 km i 15–20 min autem. Parking jest obok dolnej stacji kolejki.</p><p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=32.6415,-16.849&amp;destination=32.64743,-16.90337&amp;travelmode=driving" target="_blank" rel="noopener">Dojazd z bazy ↗</a> · <a href="https://madeiracablecar.com/en/price-and-schedule" target="_blank" rel="noopener">Kolejka ↗</a> · <a href="https://www.carreirosdomonte.com/v3/pt/index.php" target="_blank" rel="noopener">Sanie ↗</a></p><p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=32.664328,-16.904536&amp;destination=32.64743,-16.90337&amp;travelmode=walking" target="_blank" rel="noopener">Spacer z Livramento ↗</a></p><p><a href="https://guiapt.com/pingo-doce-super-cancela-santa-cruz-138254" target="_blank" rel="noopener">Godziny Pingo Doce ↗</a></p>'
       : '<p><a href="https://www.montepalace.com/en/visit/" target="_blank" rel="noopener">Godziny Monte Palace ↗</a> · <a href="https://services.funchal.pt/inforoteiroturistico/index.php?pag=r19" target="_blank" rel="noopener">Godziny targu ↗</a></p>';
     sheetContent.append(resources);
     showSheet();
