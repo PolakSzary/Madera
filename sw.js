@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madera-2027-shell-v11';
+const CACHE_NAME = 'madera-2027-shell-v12';
 const SHELL_FILES = ['./', './index.html', './pomoc.html', './manifest.webmanifest', './icons/madera-192.png', './icons/madera-512.png'];
 
 self.addEventListener('install', event => {
